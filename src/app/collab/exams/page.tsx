@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { 
@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { Session } from "next-auth";
-import { getAcademicSemester, getAcademicYear } from "@/lib/academic-calendar";
+import { getAcademicSemester, getAcademicYear, getDefaultExamType } from "@/lib/academic-calendar";
 import { matchesExamGrade } from "@/lib/exam-grade";
 import { formatGrade } from "@/lib/utils";
 
@@ -93,7 +93,9 @@ const getSubjectIcon = (subject: string) => {
 export default function ExamSchedulePage() {
   const { data: session } = useSession();
   const [selectedGrade, setSelectedGrade] = useState<string>("7");
-  const [activeExam, setActiveExam] = useState<"midterm" | "finals">("midterm");
+  const [activeExam, setActiveExam] = useState<"midterm" | "finals">(() =>
+    getDefaultExamType() === "FINALS" ? "finals" : "midterm"
+  );
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const [currentTime, setCurrentTime] = useState(new Date());
   const currentAcademicYear = getAcademicYear();
@@ -102,24 +104,34 @@ export default function ExamSchedulePage() {
   // Real database states
   const [rawExams, setRawExams] = useState<ExamScheduleEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const hasInitializedRef = useRef(false);
 
-  const fetchExams = useCallback(async () => {
+  const fetchExams = useCallback(async (mode: "auto" | "midterm" | "finals") => {
     setIsLoading(true);
     try {
-      const type = activeExam === "midterm" ? "MIDTERM" : "FINALS";
+      const type = mode === "auto" ? "auto" : mode === "midterm" ? "MIDTERM" : "FINALS";
       const res = await fetch(`/api/collab/exams?type=${type}`);
       const data = await res.json();
+      if (data.resolvedType) {
+        const resolved = data.resolvedType === "FINALS" ? "finals" : "midterm";
+        setActiveExam(resolved);
+      }
       if (data.exams) setRawExams(data.exams);
     } catch (error) {
       console.error("Failed to fetch exams:", error);
     } finally {
       setIsLoading(false);
     }
-  }, [activeExam]);
+  }, []);
 
   useEffect(() => {
-    fetchExams();
-  }, [fetchExams]);
+    if (!hasInitializedRef.current) {
+      hasInitializedRef.current = true;
+      fetchExams("auto");
+      return;
+    }
+    fetchExams(activeExam);
+  }, [activeExam, fetchExams]);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
