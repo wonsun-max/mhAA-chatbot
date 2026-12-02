@@ -21,8 +21,8 @@ export function getMealOrder(date: Date) {
     const day = date.getDay(); // 0 (Sun) to 6 (Sat)
     if (day === 0 || day === 6) return null;
 
-    // Reference Monday: 2026-11-30 (Group 1 base week)
-    const start = new Date(2026, 10, 30);
+    // Reference Monday: 2026-11-23 (Group 1 base week; matches original 2026-03-16 parity)
+    const start = new Date(2026, 10, 23);
     start.setHours(0, 0, 0, 0);
 
     // Calculate difference in weeks using local midnight
