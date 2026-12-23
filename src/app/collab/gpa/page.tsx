@@ -85,10 +85,18 @@ const SUBJECT_ICONS: Record<string, React.ReactNode> = {
   "선택 수학":  <Calculator size={18} />,
   "한국사":     <BookOpen   size={18} />,
   "Inter.Studies":<Globe   size={18} />,
+  "Intl. Studies":<Globe   size={18} />,
   "E.Lit.":     <BookOpen   size={18} />,
   "P.E.":       <Dumbbell   size={18} />,
+  "체육":       <Dumbbell   size={18} />,
   "정보":       <Cpu        size={18} />,
   "Practical English": <Globe size={18} />,
+  "실용 영어":  <Globe      size={18} />,
+  "Geography":  <BookOpen   size={18} />,
+  "Intg.Math":  <Calculator size={18} />,
+  "미적분":     <Calculator size={18} />,
+  "Politics":   <Globe      size={18} />,
+  "화법과 작문":<Languages  size={18} />,
   "진로":       <GraduationCap size={18} />,
 };
 
